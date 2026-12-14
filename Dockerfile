@@ -14,7 +14,6 @@ RUN go mod download
 
 # Copy source and build
 COPY . .
-RUN go mod tidy
 RUN go build -trimpath -ldflags "-s -w" -o /server ./cmd/api
 
 ############################
