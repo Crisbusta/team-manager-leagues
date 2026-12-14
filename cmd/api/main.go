@@ -8,6 +8,7 @@ import (
 	"team-manager-leagues/internal/repository"
 	"team-manager-leagues/internal/service"
 	transporthttp "team-manager-leagues/internal/transport/http"
+	"team-manager-leagues/migrations"
 )
 
 func main() {
@@ -19,6 +20,10 @@ func main() {
 		log.Fatalf("Unable to connect to database: %v\n", err)
 	}
 	defer pool.Close()
+
+	if err := repository.Migrate(ctx, pool, "leagues", migrations.FS); err != nil {
+		log.Fatalf("Database migration failed: %v", err)
+	}
 
 	store := repository.NewStore(pool)
 	svc := service.NewLeaguesService(store)

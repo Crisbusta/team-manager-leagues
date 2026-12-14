@@ -1,42 +1,5 @@
 package repository
 
-// DDL statements for schema creation
-var SchemaStatements = []string{
-	`CREATE TABLE IF NOT EXISTS leagues (
-        id TEXT PRIMARY KEY,
-        name TEXT NOT NULL UNIQUE,
-        slug TEXT NOT NULL UNIQUE,
-        region TEXT NOT NULL,
-        created_by TEXT NOT NULL, -- References users(id) logically
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    );`,
-
-	// Series: 1:N league -> series
-	`CREATE TABLE IF NOT EXISTS series (
-        id TEXT PRIMARY KEY,
-        league_id TEXT NOT NULL REFERENCES leagues(id) ON DELETE CASCADE,
-        name TEXT NOT NULL,
-        format TEXT NOT NULL,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-        UNIQUE(league_id, name)
-    );`,
-	`CREATE UNIQUE INDEX IF NOT EXISTS series_league_name_lower_uidx ON series (league_id, lower(name));`,
-
-	// Team Registrations: M:N team <-> series
-	// Note: REFERENCES teams(id) assumes teams table exists in the same DB.
-	// Since we assume shared DB, this is fine.
-	`CREATE TABLE IF NOT EXISTS team_registrations (
-        id TEXT PRIMARY KEY,
-        team_id TEXT NOT NULL, -- References teams(id) logically
-        series_id TEXT NOT NULL REFERENCES series(id) ON DELETE CASCADE,
-        status TEXT NOT NULL,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-        UNIQUE(team_id, series_id)
-    );`,
-}
-
 // DML queries
 const (
 	// Leagues CRUD
